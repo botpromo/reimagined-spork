@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>PAISA WIN</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+body{margin:0;font-family:Arial;background:#0b1220;color:#fff}
+.hidden{display:none}
+header{background:#020617;padding:14px;text-align:center;font-size:22px;font-weight:bold}
+.box{margin:15px;background:#020617;padding:15px;border-radius:12px}
+input,button{width:100%;padding:12px;margin-top:10px;border-radius:8px;border:none;font-size:15px}
+button{background:#2563eb;color:#fff}
+.btn-red{background:#ef4444}
+.btn-green{background:#22c55e}
+.row{display:flex;gap:10px}
+.row button{flex:1}
+.colors button{width:32%}
+.numbers{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:10px}
+.numbers div{background:#1e293b;padding:14px;border-radius:50%;text-align:center}
+.active{outline:2px solid #22c55e}
+.popup{position:fixed;inset:0;background:#0009;display:none;justify-content:center;align-items:center}
+.popup div{background:#fb7185;padding:20px;border-radius:12px;text-align:center;width:80%}
+.history div{border-bottom:1px solid #1e293b;padding:5px;font-size:14px}
+</style>
+</head>
+
+<body>
+
+<header>PAISA WIN</header>
+
+<!-- LOGIN -->
+<div class="box" id="login">
+<h3>Login</h3>
+<input id="luser" placeholder="Username">
+<input id="lpass" type="password" placeholder="Password">
+<button onclick="login()">Login</button>
+<p onclick="show('register')" style="text-align:center;color:#60a5fa">Register</p>
+</div>
+
+<!-- REGISTER -->
+<div class="box hidden" id="register">
+<h3>Register</h3>
+<input id="ruser" placeholder="Username">
+<input id="rpass" type="password" placeholder="Password">
+<button onclick="register()">Create Account</button>
+<p onclick="show('login')" style="text-align:center;color:#60a5fa">Login</p>
+</div>
+
+<!-- DASHBOARD -->
+<div class="hidden" id="dash">
+
+<div class="box">
+Wallet Balance: ₹ <span id="bal">0</span>
+<div class="row">
+<button class="btn-green" onclick="deposit()">Deposit</button>
+<button class="btn-red" onclick="withdraw()">Withdraw</button>
+</div>
+</div>
+
+<div class="box">
+<b>WinGo 1 Min</b><br>Time: <span id="time">60</span>s
+
+<div class="row" style="margin-top:10px">
+<button onclick="selectBet('big')">Big (2x)</button>
+<button onclick="selectBet('small')">Small (2x)</button>
+</div>
+
+<div class="colors row">
+<button class="btn-green" onclick="selectBet('green')">Green</button>
+<button style="background:#a855f7" onclick="selectBet('violet')">Violet</button>
+<button class="btn-red" onclick="selectBet('red')">Red</button>
+</div>
+
+<div class="numbers">
+<div onclick="selectNum(0)">0</div><div onclick="selectNum(1)">1</div>
+<div onclick="selectNum(2)">2</div><div onclick="selectNum(3)">3</div>
+<div onclick="selectNum(4)">4</div><div onclick="selectNum(5)">5</div>
+<div onclick="selectNum(6)">6</div><div onclick="selectNum(7)">7</div>
+<div onclick="selectNum(8)">8</div><div onclick="selectNum(9)">9</div>
+</div>
+
+<input id="amt" placeholder="Bet amount">
+<button onclick="placeBet()">Place Bet</button>
+</div>
+
+<div class="box history">
+<h3>Game History</h3>
+<div id="his"></div>
+</div>
+
+</div>
+
+<div class="popup" id="pop">
+<div>
+<h2>Congratulations 🎉</h2>
+<p id="poptext"></p>
+</div>
+</div>
+
+<script>
+let bal=+localStorage.bal||0;
+let betType="",betNum=null,betAmt=0;
+document.getElementById("bal").innerText=bal;
+
+function show(id){
+['login','register'].forEach(x=>document.getElementById(x).classList.add('hidden'));
+document.getElementById(id).classList.remove('hidden');
+}
+
+function register(){
+localStorage.user=ruser.value;
+localStorage.pass=rpass.value;
+alert("Registered");
+show('login');
+}
+function login(){
+if(luser.value==localStorage.user && lpass.value==localStorage.pass){
+document.getElementById("login").classList.add('hidden');
+document.getElementById("dash").classList.remove('hidden');
+}else alert("Wrong login");
+}
+
+function deposit(){
+let a=prompt("Enter amount");
+bal+=+a;
+localStorage.bal=bal;
+balSpan();
+}
+function withdraw(){
+let a=prompt("Withdraw amount");
+if(a<=bal){bal-=a;localStorage.bal=bal;balSpan();}
+}
+function balSpan(){document.getElementById("bal").innerText=bal;}
+
+function selectBet(t){betType=t;betNum=null;}
+function selectNum(n){betNum=n;betType="number";}
+
+function placeBet(){
+betAmt=+amt.value;
+if(betAmt<=0||betAmt>bal)return alert("Invalid");
+bal-=betAmt;balSpan();
+}
+
+let time=60;
+setInterval(()=>{
+time--;
+if(time<=0){time=60;result();}
+document.getElementById("time").innerText=time;
+},1000);
+
+function result(){
+let num=Math.floor(Math.random()*10);
+let color=num==0||num==5?"violet":num%2?"green":"red";
+let win=false,profit=0;
+
+if(betType=="big" && num>=5){win=true;profit=betAmt*2}
+if(betType=="small" && num<5){win=true;profit=betAmt*2}
+if(betType==color){win=true;profit=betAmt*2}
+if(betType=="number" && betNum==num){win=true;profit=betAmt*9}
+
+if(win){bal+=profit;balSpan();
+poptext.innerText=`Win ₹${profit} | Number ${num}`;
+pop.style.display="flex";setTimeout(()=>pop.style.display="none",2500);
+}
+his.innerHTML=`<div>${num} | ${color} | ${win?"WIN":"LOSE"}</div>`+his.innerHTML;
+betType="";betNum=null;betAmt=0;
+}
+</script>
+</body>
+</html>
